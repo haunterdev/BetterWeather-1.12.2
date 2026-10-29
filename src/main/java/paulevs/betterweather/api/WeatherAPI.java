@@ -2,6 +2,7 @@ package paulevs.betterweather.api;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -169,6 +170,21 @@ public class WeatherAPI {
             if (state.isOpaqueCube() || state.isFullCube() || state.getMaterial().isLiquid()) return y + 1;
         }
         return height;
+    }
+
+    /**
+     * Height to read the rain at for something at (x, y, z). In water it is the water's surface,
+     * so a player swimming or diving under open sky keeps the rain sound and fog of the surface
+     * above. A pool under a roof still reads dry, because its surface is below the rain height.
+     */
+    public static double getRainSampleY(World world, double x, double y, double z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(
+            MathHelper.floor(x), MathHelper.floor(y), MathHelper.floor(z));
+        int top = world.getHeight();
+        while (pos.getY() < top && world.getBlockState(pos).getMaterial() == Material.WATER) {
+            pos.move(EnumFacing.UP);
+        }
+        return Math.max(y, pos.getY());
     }
 
     public static float getRainDensity(World world, double x, double y, double z, boolean includeSnow) {

@@ -29,7 +29,7 @@ public class WeatherSounds {
             return;
         }
 
-        float density = WeatherAPI.getRainDensity(world, player.posX, player.posY, player.posZ, false);
+        float density = getDensity(world, player);
 
         if (currentSound != null && currentSound.isDonePlaying()) {
             currentSound = null;
@@ -82,7 +82,7 @@ public class WeatherSounds {
             this.yPosF = (float) player.posY;
             this.zPosF = (float) player.posZ;
 
-            float density = WeatherAPI.getRainDensity(world, player.posX, player.posY, player.posZ, false);
+            float density = getDensity(world, player);
 
             if (density <= 0.0F) {
                 this.donePlaying = true;
@@ -91,9 +91,16 @@ public class WeatherSounds {
 
             this.volume = density * 0.5F;
 
-            boolean underRoof = player.posY < WeatherAPI.getRainHeight(
+            // Eye height, so a head above the water hears open rain and a head under it hears it
+            // muffled, the same as under a roof.
+            boolean underRoof = player.posY + player.getEyeHeight() < WeatherAPI.getRainHeight(
                 world, MathHelper.floor(player.posX), MathHelper.floor(player.posZ));
             this.pitch = underRoof ? 0.25F : 1.0F;
         }
+    }
+
+    private static float getDensity(World world, EntityPlayer player) {
+        double y = WeatherAPI.getRainSampleY(world, player.posX, player.posY, player.posZ);
+        return WeatherAPI.getRainDensity(world, player.posX, y, player.posZ, false);
     }
 }

@@ -185,7 +185,7 @@ public class BetterWeatherRenderer {
 		float rainDensity = WeatherAPI.getRainDensity(
 			minecraft.world,
 			entity.posX,
-			entity.posY,
+			WeatherAPI.getRainSampleY(minecraft.world, entity.posX, entity.posY, entity.posZ),
 			entity.posZ,
 			true
 		);
