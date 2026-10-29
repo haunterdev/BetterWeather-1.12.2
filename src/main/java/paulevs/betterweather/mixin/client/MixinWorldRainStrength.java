@@ -27,8 +27,10 @@ public class MixinWorldRainStrength {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.world == null || mc.getRenderViewEntity() == null) return;
         Entity entity = mc.getRenderViewEntity();
-        float density = WeatherAPI.getRainDensity(
-            mc.world, entity.posX, entity.posY, entity.posZ, true);
+        // At the water's surface when in water, so the sky stays dim and vanilla's rain splash
+        // sounds keep playing for a swimmer, matching the rain loop and the fog.
+        double y = WeatherAPI.getRainSampleY(mc.world, entity.posX, entity.posY, entity.posZ);
+        float density = WeatherAPI.getRainDensity(mc.world, entity.posX, y, entity.posZ, true);
         info.setReturnValue(density);
     }
 }

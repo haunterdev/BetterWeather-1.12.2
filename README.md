@@ -47,7 +47,7 @@ singleplayer and on any server, and do not conflict with server-side command lib
 ## Installation
 
 1. Install Minecraft Forge for 1.12.2.
-2. Put MixinBooter and `better_weather-1.1.2.jar` into your `mods` folder.
+2. Put MixinBooter and `better_weather-1.1.3.jar` into your `mods` folder.
 3. Launch the game.
 
 ## License
