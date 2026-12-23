@@ -37,7 +37,7 @@ public class WeatherSounds {
 
         if (density > 0.0F) {
             if (currentSound == null) {
-                currentSound = new RainLoopSound();
+                currentSound = new RainLoopSound(world, player, density);
                 mc.getSoundHandler().playSound(currentSound);
             }
         } else {
@@ -60,11 +60,13 @@ public class WeatherSounds {
             this.donePlaying = true;
         }
 
-        private RainLoopSound() {
+        // The sound engine skips a sound whose volume is 0 when it starts, so the loop starts at the
+        // volume and pitch of the rain around the player.
+        private RainLoopSound(World world, EntityPlayer player, float density) {
             super(BWSounds.RAIN, SoundCategory.WEATHER);
             this.repeat = true;
             this.attenuationType = AttenuationType.NONE;
-            this.volume = 0.0F;
+            this.follow(world, player, density);
         }
 
         @Override
@@ -78,10 +80,6 @@ public class WeatherSounds {
                 return;
             }
 
-            this.xPosF = (float) player.posX;
-            this.yPosF = (float) player.posY;
-            this.zPosF = (float) player.posZ;
-
             float density = getDensity(world, player);
 
             if (density <= 0.0F) {
@@ -89,6 +87,13 @@ public class WeatherSounds {
                 return;
             }
 
+            this.follow(world, player, density);
+        }
+
+        private void follow(World world, EntityPlayer player, float density) {
+            this.xPosF = (float) player.posX;
+            this.yPosF = (float) player.posY;
+            this.zPosF = (float) player.posZ;
             this.volume = density * 0.5F;
 
             // Eye height, so a head above the water hears open rain and a head under it hears it
